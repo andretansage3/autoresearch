@@ -98,6 +98,27 @@ def outright_probs(lam_sp, lam_ar, pen_shootout_sp):
     )
 
 
+def final_score_dist(lam_sp, lam_ar):
+    """Distribution of the FULL-GAME score (90' + extra time when level).
+    A non-draw 90' score stands; a 90' draw (k,k) plays 30 more minutes and
+    the ET goals are added. A game still level after 120' keeps that score
+    (the shootout decides the trophy but not the scoreline)."""
+    m90 = score_matrix(lam_sp, lam_ar)
+    et_sp = lam_sp * (PEN_MINUTES_ET / PEN_MINUTES_90) * ET_RATE_FACTOR
+    et_ar = lam_ar * (PEN_MINUTES_ET / PEN_MINUTES_90) * ET_RATE_FACTOR
+    met = score_matrix(et_sp, et_ar)
+    final = [[0.0] * (MAX_GOALS + 1) for _ in range(MAX_GOALS + 1)]
+    for i in range(MAX_GOALS + 1):
+        for j in range(MAX_GOALS + 1):
+            if i != j:
+                final[i][j] += m90[i][j]
+    for k in range(MAX_GOALS + 1):
+        for di in range(MAX_GOALS + 1 - k):
+            for dj in range(MAX_GOALS + 1 - k):
+                final[k + di][k + dj] += m90[k][k] * met[di][dj]
+    return final
+
+
 def most_likely_score(matrix):
     best, bi, bj = -1.0, 0, 0
     for i in range(MAX_GOALS + 1):
@@ -165,6 +186,8 @@ def main():
     outright = outright_probs(lam_sp, lam_ar,
                               data.get("pen_shootout_spain_winrate", 0.5))
     si, sj, sp_ = most_likely_score(m90)
+    mfull = final_score_dist(lam_sp, lam_ar)
+    fi, fj, fp = most_likely_score(mfull)
     scorers, first_meta = first_scorer_probs(data, lam_sp, lam_ar)
     cards = cards_model(data)
     p_et = outright["draw_90"]
@@ -173,8 +196,10 @@ def main():
     results = dict(
         lambdas=dict(spain=lam_sp, argentina=lam_ar, **strengths),
         outcome=outright,
-        most_likely_score=dict(score=f"{si}-{sj}", p=sp_),
-        top_scores=top_scores(m90),
+        most_likely_score_90=dict(score=f"{si}-{sj}", p=sp_),
+        most_likely_score_full_game=dict(score=f"{fi}-{fj}", p=fp),
+        top_scores_90=top_scores(m90),
+        top_scores_full_game=top_scores(mfull),
         score_matrix=[row[:7] for row in m90[:7]],
         first_scorer=dict(table=scorers[:14], **first_meta),
         yellow_cards=cards,

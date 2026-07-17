@@ -11,12 +11,12 @@
 | # | Question | Answer | Model probability (confidence) |
 |---|----------|--------|-------------------------------|
 | 1 | Winner (90 minutes) | **Spain** | **36.5%** (vs Draw 29.6%, Argentina 33.9%) — outright incl. ET/pens: Spain 50.7% |
-| 2 | Correct score (90') | **1-1** | **13.5%** (next: 1-0 Spain 12.9%, 0-1 Argentina 12.2%) |
+| 2 | Correct score (full game, incl. ET) | **1-0 Spain** | **15.0%** (next: 0-1 Argentina 14.3%, 2-1 Spain 10.0%) |
 | 3 | First goalscorer | **Lionel Messi** | **14.6%** (next: Oyarzabal 11.8%, Yamal 9.0%) |
 | 4 | Total yellow cards | **2** | **26.1%** (distribution mode; λ = 2.40) |
 | 5 | Penalty in game (incl. ET) | **No** | **70.9%** (P(≥1 penalty) = 29.1%) |
 
-**A note on coherence:** answers 1 and 2 are each the single most probable answer *to their own question* and are not contradictory. A Spain win is the most probable *result class* (36.5%), but its probability mass is spread across many scorelines (1-0, 2-0, 2-1, …), while the draw mass concentrates: 1-1 is the single most probable *scoreline* (13.5%). This is a standard feature of evenly-matched, low-scoring fixtures. The most probable scoreline given a Spain win is 1-0 (12.9%).
+**Score basis:** answer 2 is the score of the *entire game* — 90 minutes plus extra time whenever the 90 end level (a shootout decides the trophy but not the scoreline). At 90 minutes alone the modal scoreline is 1-1 (13.5%), but a drawn scoreline only *stands* if the sides also stay level through 30 more minutes; folding extra time in, the draw mass collapses (1-1 drops to 7.1%) while win scorelines absorb the broken-draw paths, and 1-0 Spain emerges as the modal full-game score (15.0%). Full-game top scores: 1-0 (15.0%), 0-1 (14.3%), 2-1 (10.0%), 1-2 (9.5%), 2-0 (7.5%), 1-1 (7.1%), 0-0 (5.5%).
 
 These are probabilistic estimates from public data as of July 17, not guarantees, and not betting advice. The single most striking output: **Spain 50.7% vs Argentina 49.3% outright is the closest to a statistical coin flip a model can produce** — the answers above are modal picks from genuinely tight distributions.
 
@@ -104,7 +104,7 @@ Argentina's slightly better attack is more than offset by Spain's historically e
 | Draw | 29.6% | — (shootout occurs 16.0%) |
 | Argentina | 33.9% | 49.3% |
 
-Top scorelines: 1-1 (13.5%), 1-0 (12.9%), 0-1 (12.2%), 0-0 (11.7%), 2-1 (7.4%), 2-0 (7.1%).
+Top scorelines at 90': 1-1 (13.5%), 1-0 (12.9%), 0-1 (12.2%), 0-0 (11.7%), 2-1 (7.4%), 2-0 (7.1%). Full-game (adding ET goals whenever the 90 end level): 1-0 (15.0%), 0-1 (14.3%), 2-1 (10.0%), 1-2 (9.5%), 2-0 (7.5%), 1-1 (7.1%).
 
 **Yellow cards.** λ_cards = (0.6 × referee prior 2.4 + 0.4 × combined team rate 1.61) × 1.15 final multiplier = **2.40** → Poisson mode **2** (26.1%); P(≤2) = 57%, P(3+) = 43%.
 

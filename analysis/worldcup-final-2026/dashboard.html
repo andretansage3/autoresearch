@@ -201,7 +201,7 @@
     </div>
     <div class="tiles">
       <div class="tile"><div class="lab">1 · Winner (90&#8242;)</div><div class="val">Spain</div><div class="note">36.5% vs Draw 29.6%, Argentina 33.9%</div></div>
-      <div class="tile"><div class="lab">2 · Correct score (90&#8242;)</div><div class="val">1–1</div><div class="note">13.5% — top single scoreline</div></div>
+      <div class="tile"><div class="lab">2 · Correct score (full game)</div><div class="val">1–0 Spain</div><div class="note">15.0% · incl. extra time when level</div></div>
       <div class="tile"><div class="lab">3 · First goalscorer</div><div class="val">Lionel Messi</div><div class="note">14.6%; Oyarzabal 11.8% next</div></div>
       <div class="tile"><div class="lab">4 · Total yellow cards</div><div class="val">2</div><div class="note">26.1% · distribution mode, λ = 2.40</div></div>
       <div class="tile"><div class="lab">5 · Penalty in game</div><div class="val">No</div><div class="note">70.9% · P(≥1 pen) = 29.1%</div></div>
@@ -232,7 +232,7 @@
     <div class="card half" id="card-heatmap">
       <div class="card-head">
         <div><h2>Exact score probability matrix (90&#8242;)</h2>
-        <p class="desc">Independent Poisson, λ Spain 1.10 × λ Argentina 1.05. The modal cell is labeled; hover any cell for its probability.</p></div>
+        <p class="desc">Independent Poisson, λ Spain 1.10 × λ Argentina 1.05, at 90 minutes. Folding in extra time (played when the 90 end level), the modal full-game score becomes 1–0 Spain at 15.0% — draw scorelines must also survive a goalless ET to stand. Full-game top scores in the table view.</p></div>
         <div class="viewtoggle" role="group" aria-label="View"><button aria-pressed="true">Chart</button><button aria-pressed="false">Table</button></div>
       </div>
       <div class="view-chart">
@@ -493,9 +493,21 @@ function makeTable(headers, rows) {
       grid.appendChild(c);
     }
   }
-  wireToggle("card-heatmap", () =>
-    makeTable(["Spain \\ Argentina", "0", "1", "2", "3", "4", "5", "6"],
+  wireToggle("card-heatmap", () => {
+    const frag = document.createDocumentFragment();
+    frag.appendChild(makeTable(["Spain \\ Argentina (90′)", "0", "1", "2", "3", "4", "5", "6"],
       DATA.matrix.map((row, i) => [String(i), ...row.map(p => p.toFixed(2) + "%")])));
+    const h = document.createElement("p");
+    h.style.cssText = "font-size:12px;margin:12px 0 4px;font-weight:600";
+    h.textContent = "Full-game score (90′ + extra time when level)";
+    frag.appendChild(h);
+    frag.appendChild(makeTable(["Score", "Probability"],
+      [["1-0", "15.0%"], ["0-1", "14.3%"], ["2-1", "10.0%"], ["1-2", "9.5%"],
+       ["2-0", "7.5%"], ["1-1", "7.1%"], ["0-2", "6.8%"], ["0-0", "5.5%"]]));
+    const wrap = document.createElement("div");
+    wrap.appendChild(frag);
+    return wrap;
+  });
 })();
 
 /* ---------- first-scorer bars ---------- */
