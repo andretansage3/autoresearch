@@ -1,0 +1,138 @@
+{
+  "_meta": {
+    "match": "Spain vs Argentina, 2026 FIFA World Cup Final, July 19 2026, MetLife Stadium",
+    "referee": "Slavko Vincic (SVN) — confirmed by FIFA; VAR Bastian Dankert (GER) — confirmed",
+    "gathered": "2026-07-17 by three parallel web-research agents; all figures from live web sources (Opta/ESPN/FIFA per-match xG family), see sources arrays",
+    "conventions": [
+      "matches ordered oldest -> newest; model applies recency weighting (half-life 4 matches)",
+      "Argentina R32 and QF went 120 minutes: xg/xga stored per-90 normalized (raw x 0.75); raw values in note",
+      "null xG (two friendlies) skipped by the model but kept for age spacing",
+      "scorer_shares: expected share of the team's goals in THE FINAL — blend of tournament goal share, shot volume/xG, set-piece duties, and expected minutes (starters vs subs); derivation in REPORT.md"
+    ]
+  },
+
+  "spain": {
+    "matches": [
+      {"date": "2026-06-04", "opponent": "Iraq", "round": "Friendly", "score": "1-1", "gf": 1, "ga": 1, "xg": 1.42, "xga": 0.21, "possession": 66},
+      {"date": "2026-06-08", "opponent": "Peru", "round": "Friendly", "score": "3-1", "gf": 3, "ga": 1, "xg": null, "xga": null, "possession": 62, "note": "xG unpublished"},
+      {"date": "2026-06-15", "opponent": "Cape Verde", "round": "WC Group H", "score": "0-0", "gf": 0, "ga": 0, "xg": 2.29, "xga": 0.30, "possession": 74},
+      {"date": "2026-06-21", "opponent": "Saudi Arabia", "round": "WC Group H", "score": "4-0", "gf": 4, "ga": 0, "xg": 2.30, "xga": 0.14, "possession": 63},
+      {"date": "2026-06-26", "opponent": "Uruguay", "round": "WC Group H", "score": "1-0", "gf": 1, "ga": 0, "xg": 0.86, "xga": 0.20, "possession": 67},
+      {"date": "2026-07-02", "opponent": "Austria", "round": "WC R32", "score": "3-0", "gf": 3, "ga": 0, "xg": 2.84, "xga": 0.32, "possession": 59},
+      {"date": "2026-07-06", "opponent": "Portugal", "round": "WC R16", "score": "1-0", "gf": 1, "ga": 0, "xg": 1.77, "xga": 0.60, "possession": 57},
+      {"date": "2026-07-10", "opponent": "Belgium", "round": "WC QF", "score": "2-1", "gf": 2, "ga": 1, "xg": 2.08, "xga": 0.38, "possession": 61},
+      {"date": "2026-07-14", "opponent": "France", "round": "WC SF", "score": "2-0", "gf": 2, "ga": 0, "xg": 1.63, "xga": 0.30, "possession": 45}
+    ],
+    "tournament_totals": {"record": "W6 D1 L0", "gf": 13, "ga": 1, "xg_sum": 13.77, "xga_per_match": 0.31, "possession_opta": 66.0,
+      "notes": "6 clean sheets in 7 — first team ever at a single WC; 37-match unbeaten run; only goal conceded: De Ketelaere 41' (QF)"},
+    "scorer_shares": {
+      "Mikel Oyarzabal": 0.26,
+      "Lamine Yamal": 0.20,
+      "Dani Olmo": 0.10,
+      "Alex Baena": 0.09,
+      "Pedro Porro": 0.09,
+      "Fabian Ruiz": 0.08,
+      "Mikel Merino": 0.08,
+      "Rodri": 0.04,
+      "Other (Spain)": 0.06
+    },
+    "scorer_share_basis": "Oyarzabal 5 goals (Spain single-WC record equalled) + penalty duty; Yamal 1 goal but 23 shots (3rd most in tournament) and 22 chances created — xG underperformance implies true rate above goal share; Merino 2 goals but expected bench; Porro 2 goals from RB (overperformance, shrunk)",
+    "expected_xi": ["Unai Simon", "Pedro Porro", "Pau Cubarsi", "Aymeric Laporte", "Marc Cucurella", "Rodri", "Fabian Ruiz", "Lamine Yamal", "Dani Olmo", "Alex Baena", "Mikel Oyarzabal"],
+    "formation": "4-2-3-1",
+    "availability": "No suspensions. Yamal (thigh, precautionary) and Porro on individual recovery Jul 16, both expected to start."
+  },
+
+  "argentina": {
+    "matches": [
+      {"date": "2026-06-06", "opponent": "Honduras", "round": "Friendly", "score": "2-0", "gf": 2, "ga": 0, "xg": 2.52, "xga": 0.24, "possession": 72},
+      {"date": "2026-06-09", "opponent": "Iceland", "round": "Friendly", "score": "3-0", "gf": 3, "ga": 0, "xg": null, "xga": null, "possession": 63, "note": "xG unpublished"},
+      {"date": "2026-06-16", "opponent": "Algeria", "round": "WC Group J", "score": "3-0", "gf": 3, "ga": 0, "xg": 1.26, "xga": 0.32, "possession": 48},
+      {"date": "2026-06-22", "opponent": "Austria", "round": "WC Group J", "score": "2-0", "gf": 2, "ga": 0, "xg": 2.65, "xga": 0.50, "possession": 48},
+      {"date": "2026-06-27", "opponent": "Jordan", "round": "WC Group J", "score": "3-1", "gf": 3, "ga": 1, "xg": 2.14, "xga": 0.74, "possession": 67},
+      {"date": "2026-07-03", "opponent": "Cape Verde", "round": "WC R32 (AET)", "score": "3-2", "gf": 3, "ga": 2, "xg": 1.62, "xga": 0.34, "possession": 59, "note": "raw 120-min xG 2.16 / xGA 0.45, normalized x0.75"},
+      {"date": "2026-07-07", "opponent": "Egypt", "round": "WC R16", "score": "3-2", "gf": 3, "ga": 2, "xg": 2.80, "xga": 0.98, "possession": 64},
+      {"date": "2026-07-11", "opponent": "Switzerland", "round": "WC QF (AET)", "score": "3-1", "gf": 3, "ga": 1, "xg": 1.50, "xga": 0.40, "possession": 54, "note": "raw 120-min xG 2.00 / xGA 0.53, normalized x0.75"},
+      {"date": "2026-07-15", "opponent": "England", "round": "WC SF", "score": "2-1", "gf": 2, "ga": 1, "xg": 1.84, "xga": 0.53, "possession": 64}
+    ],
+    "tournament_totals": {"record": "W7 D0 L0 (2 via AET)", "gf": 19, "ga": 7, "xg_sum": 14.85, "xga_sum": 4.05, "possession_mean": 57.7,
+      "notes": "Defending champions; conceded in 5 straight matches; 12 of 19 goals after 75'; came from behind to win twice (Egypt 0-2 down, England 0-1 at 85')"},
+    "scorer_shares": {
+      "Lionel Messi": 0.34,
+      "Julian Alvarez": 0.14,
+      "Lautaro Martinez": 0.10,
+      "Enzo Fernandez": 0.09,
+      "Alexis Mac Allister": 0.08,
+      "Cristian Romero": 0.05,
+      "Rodrigo De Paul": 0.04,
+      "Lisandro Martinez": 0.04,
+      "Leandro Paredes": 0.03,
+      "Other (Argentina)": 0.09
+    },
+    "scorer_share_basis": "Messi 8 of 19 team goals (42%) but xG 5.26 of 14.85 (35%) — share set 0.34, shrunk toward xG; takes free kicks and (contested) penalties. Alvarez expected starting 9; Lautaro super-sub (3 goals, 2 match-winners, but limited minutes); Romero/Lisandro set-piece headers from Messi deliveries.",
+    "expected_xi": ["Emiliano Martinez", "Gonzalo Montiel", "Cristian Romero", "Lisandro Martinez", "Nicolas Tagliafico", "Rodrigo De Paul", "Leandro Paredes", "Enzo Fernandez", "Alexis Mac Allister", "Lionel Messi", "Julian Alvarez"],
+    "formation": "4-4-2 diamond / 4-3-1-2",
+    "availability": "No injuries or suspensions; fatigue from two 120-minute knockout wins is the main concern."
+  },
+
+  "referee": {
+    "name": "Slavko Vincic",
+    "avg_yellows_per_match": 2.4,
+    "avg_yellows_basis": "Prior for a FIFA/UEFA showpiece: WC2026 rate 2.33 Y/g (7Y in 3 matches) and UCL 2025/26 rate ~2.43 — NOT his 4.13 career figure, which is inflated by the card-heavy Slovenian domestic league",
+    "penalties_per_match": 0.27,
+    "penalties_basis": "88 penalties in ~330 career matches; 0 penalties in his 3 WC2026 matches",
+    "wc2026": {"matches": 3, "yellows": 7, "reds": 1, "penalties": 0, "detail": "BRA-MAR 2Y, JOR-ALG 2Y, MEX-ECU 3Y+1R (VAR-review red)"},
+    "career": {"yellows_per_match": 4.13, "note": "1,364Y in 330 matches; alt DB 4.09"},
+    "big_match_history": "2024 UCL final, 2022 UEL final, Euro 2024 (incl. Spain wins over Italy and France), WC2022 Argentina 1-2 Saudi Arabia (awarded ARG an early penalty)",
+    "style": "Lets play flow, card-shy in UEFA/FIFA competition relative to domestic record; lenient at this WC"
+  },
+
+  "discipline": {
+    "spain": {"yellows_per_game": 0.86, "yellows_total": 6, "reds": 0, "fouls_per_game": 11.3, "pens_won": 2, "pens_conceded": 0},
+    "argentina": {"yellows_per_game": 0.75, "yellows_note": "0.6 verified through R16; ~0.6-0.9 over 7 matches — midpoint 0.75 used", "reds": 0, "fouls_per_game": 11.6, "pens_won": 3, "pens_conceded": 0},
+    "pen_events_per_match": 0.357,
+    "pen_events_basis": "Penalties occurring in the finalists' matches this WC: Spain matches 2 in 7 (0.286), Argentina matches 3 in 7 (0.429) — mean 0.357/match; neither side conceded a penalty. Argentina won a tournament-high 3 pens but converted only 1 (Messi missed 2).",
+    "suspensions": "None for either side — yellows wiped after QF, no semifinal reds; every player eligible.",
+    "card_risk": "Leandro Paredes is the consensus card flashpoint (2+ fouls in QF and SF; QF yellow rescinded by VAR)"
+  },
+
+  "pen_shootout_spain_winrate": 0.45,
+  "pen_shootout_basis": "Slight Argentina tilt: won their last 3 major-tournament shootouts (Copa 2021 SF, WC2022 QF and final) behind E. Martinez's elite shootout save record; Spain's recent shootout record mixed. No 2026 shootout data for either side; sensitivity: +/-0.05 moves outright winner probability by well under 1pp.",
+
+  "sources": {
+    "team_form": [
+      "https://theanalyst.com/articles/france-vs-spain-stats-world-cup-semi-final",
+      "https://theanalyst.com/articles/england-vs-argentina-stats-world-cup-2026",
+      "https://theanalyst.com/articles/uruguay-vs-spain-stats-fifa-world-cup-2026",
+      "https://theanalyst.com/articles/argentina-vs-algeria-stats-world-cup-2026",
+      "https://www.espn.com/soccer/match/_/gameId/760514/spain-france",
+      "https://www.espn.com/soccer/match/_/gameId/760515/argentina-england",
+      "https://www.espn.com/soccer/match/_/gameId/760511/belgium-spain",
+      "https://www.espn.com/soccer/match/_/gameId/760513/switzerland-argentina",
+      "https://www.espn.com/soccer/match/_/gameId/760509/egypt-argentina",
+      "https://www.espn.com/soccer/match/_/gameId/760506/spain-portugal",
+      "https://www.fifa.com/en/match-centre/match/17/285023/289290/400021537",
+      "https://xgscore.io/xg-statistics/world-cup/2026",
+      "https://soccer.realgm.com/analysis/559/2026-FIFA-World-Cup-xG-Tracker-Results-Expected-Goals-Of-Every-Match"
+    ],
+    "referee_discipline": [
+      "https://inside.fifa.com/refereeing/news/slavko-vincic-world-cup-2026-final-referee-spain-argentina",
+      "https://www.beinsports.com/en-us/soccer/fifa-world-cup-2026/articles/fifa-appoints-referee-for-the-2026-world-cup-final-between-spain-and-argentina-2026-07-17",
+      "https://www.statshub.com/referee/slavko-vincic/68557",
+      "https://valuestats.com/en/referee/19366-slavko-vincic",
+      "https://worldsoccertalk.com/world-cup/slavko-vincic-to-referee-2026-world-cup-final-his-record-with-lionel-messis-argentina-and-lamine-yamals-spain/",
+      "https://www.sofascore.com/news/argentina-lead-the-world-cup-penalty-charts-for-2022-and-2026-combined",
+      "https://footiqo.com/statistics/teams/cards/full-time-world-cup/",
+      "https://khelnow.com/football/fifa-world-cup-quarterfinalists-ranked-yellow-cards-per-foul-2026"
+    ],
+    "players": [
+      "https://www.goal.com/en/lists/world-cup-2026-golden-boot-standings-fifa-award/blt29fdba0896b8fd09",
+      "https://www.livescore.com/en/news/football/world-cup/world-cup-2026-attacker-stats-top-scorer-xg-big-chances-shots-on-target/",
+      "https://www.squawka.com/en/news/world-cup/spain-vs-argentina-team-news-predicted-lineups/",
+      "https://www.sportsmole.co.uk/football/spain/world-cup-2026/predicted-lineups/yamal-status-and-pedri-decision-predicted-spain-xi-vs-argentina_601303.html",
+      "https://www.sportsmole.co.uk/football/argentina/world-cup-2026/predicted-lineups/alvarez-or-martinez-de-paul-or-simeone-predicted-argentina-xi-vs-spain_601305.html",
+      "https://www.rotowire.com/soccer/article/2026-world-cup-penalty-corner-and-free-kick-takers-by-team-114076",
+      "https://www.forbes.com/sites/brucelee/2026/07/16/spains-lamine-yamal-seen-limping-after-world-cup-semis-skips-drills/",
+      "https://www.sportsmole.co.uk/football/spain/world-cup-2026/head-to-head/spain-vs-argentina-head-to-head-record-and-past-meetings_601310.html"
+    ]
+  }
+}

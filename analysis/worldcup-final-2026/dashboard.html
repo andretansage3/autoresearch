@@ -1,0 +1,686 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spain vs Argentina — World Cup Final Model</title>
+<style>
+  :root {
+    color-scheme: light;
+    --page: #f9f9f7;
+    --surface-1: #fcfcfb;
+    --ink-1: #0b0b0b;
+    --ink-2: #52514e;
+    --muted: #898781;
+    --grid: #e1e0d9;
+    --baseline: #c3c2b7;
+    --border: rgba(11,11,11,0.10);
+    --series-1: #2a78d6;   /* Spain */
+    --series-2: #008300;   /* Argentina */
+    --deemph: #d5d4cd;     /* draw / non-emphasis marks */
+    --cell-label-hi: #ffffff;
+    --seq-0:#cde2fb; --seq-1:#b7d3f6; --seq-2:#9ec5f4; --seq-3:#86b6ef;
+    --seq-4:#6da7ec; --seq-5:#5598e7; --seq-6:#3987e5; --seq-7:#2a78d6;
+    --seq-8:#256abf; --seq-9:#1c5cab; --seq-10:#184f95; --seq-11:#104281; --seq-12:#0d366b;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:where(:not([data-theme="light"])) {
+      color-scheme: dark;
+      --page: #0d0d0d;
+      --surface-1: #1a1a19;
+      --ink-1: #ffffff;
+      --ink-2: #c3c2b7;
+      --muted: #898781;
+      --grid: #2c2c2a;
+      --baseline: #383835;
+      --border: rgba(255,255,255,0.10);
+      --series-1: #3987e5;
+      --series-2: #008300;
+      --deemph: #3f3f3c;
+      --cell-label-hi: #0b0b0b;
+      --seq-0:#0d366b; --seq-1:#104281; --seq-2:#184f95; --seq-3:#1c5cab;
+      --seq-4:#256abf; --seq-5:#2a78d6; --seq-6:#3987e5; --seq-7:#5598e7;
+      --seq-8:#6da7ec; --seq-9:#86b6ef; --seq-10:#9ec5f4; --seq-11:#b7d3f6; --seq-12:#cde2fb;
+    }
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --page: #0d0d0d;
+    --surface-1: #1a1a19;
+    --ink-1: #ffffff;
+    --ink-2: #c3c2b7;
+    --muted: #898781;
+    --grid: #2c2c2a;
+    --baseline: #383835;
+    --border: rgba(255,255,255,0.10);
+    --series-1: #3987e5;
+    --series-2: #008300;
+    --deemph: #3f3f3c;
+    --cell-label-hi: #0b0b0b;
+    --seq-0:#0d366b; --seq-1:#104281; --seq-2:#184f95; --seq-3:#1c5cab;
+    --seq-4:#256abf; --seq-5:#2a78d6; --seq-6:#3987e5; --seq-7:#5598e7;
+    --seq-8:#6da7ec; --seq-9:#86b6ef; --seq-10:#9ec5f4; --seq-11:#b7d3f6; --seq-12:#cde2fb;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--page);
+    color: var(--ink-1);
+    font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  .wrap { max-width: 1060px; margin: 0 auto; padding: 24px 20px 48px; }
+
+  header.page { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: 8px; }
+  h1 { font-size: 22px; font-weight: 650; margin: 0 0 4px; }
+  .sub { color: var(--ink-2); font-size: 13px; margin: 0; }
+  .sub .sep { color: var(--muted); margin: 0 6px; }
+  #themeBtn {
+    background: var(--surface-1); color: var(--ink-2); border: 1px solid var(--border);
+    border-radius: 8px; padding: 6px 12px; font: inherit; font-size: 13px; cursor: pointer; white-space: nowrap;
+  }
+  #themeBtn:hover { color: var(--ink-1); }
+
+  .caveat { color: var(--muted); font-size: 12px; margin: 6px 0 20px; }
+
+  /* ---- cards & layout ---- */
+  .grid { display: grid; gap: 14px; grid-template-columns: repeat(12, 1fr); }
+  .card {
+    grid-column: span 12;
+    background: var(--surface-1); border: 1px solid var(--border); border-radius: 12px;
+    padding: 16px 18px;
+  }
+  .card.half { grid-column: span 6; }
+  @media (max-width: 860px) { .card.half { grid-column: span 12; } }
+  .card h2 { font-size: 14px; font-weight: 650; margin: 0 0 2px; }
+  .card .desc { color: var(--ink-2); font-size: 12.5px; margin: 0 0 12px; }
+  .card-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+  .viewtoggle { display: flex; gap: 2px; border: 1px solid var(--border); border-radius: 7px; padding: 2px; flex: none; }
+  .viewtoggle button {
+    background: none; border: 0; border-radius: 5px; padding: 2px 10px;
+    font: inherit; font-size: 12px; color: var(--ink-2); cursor: pointer;
+  }
+  .viewtoggle button[aria-pressed="true"] { background: var(--grid); color: var(--ink-1); }
+  .tablewrap { overflow-x: auto; }
+  .card table { border-collapse: collapse; width: 100%; font-size: 12.5px; }
+  .card th { text-align: left; color: var(--ink-2); font-weight: 600; padding: 5px 10px 5px 0; border-bottom: 1px solid var(--grid); }
+  .card td { padding: 5px 10px 5px 0; border-bottom: 1px solid var(--grid); font-variant-numeric: tabular-nums; color: var(--ink-1); }
+  .card td.txt { font-variant-numeric: normal; }
+  .hidden { display: none !important; }
+
+  /* ---- hero + KPI tiles ---- */
+  .kpis { display: grid; gap: 14px; grid-template-columns: repeat(12, 1fr); margin-bottom: 14px; }
+  .hero { grid-column: span 4; }
+  .tiles { grid-column: span 8; display: grid; gap: 10px; grid-template-columns: repeat(3, 1fr); }
+  @media (max-width: 860px) { .hero, .tiles { grid-column: span 12; } }
+  .tile, .hero {
+    background: var(--surface-1); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px;
+  }
+  .tile .lab, .hero .lab { color: var(--ink-2); font-size: 12px; margin-bottom: 3px; }
+  .tile .val { font-size: 20px; font-weight: 650; }
+  .tile .note { color: var(--muted); font-size: 11.5px; margin-top: 2px; }
+  .hero .val { font-size: 52px; font-weight: 700; line-height: 1.05; letter-spacing: -0.5px; }
+  .hero .note { color: var(--ink-2); font-size: 12.5px; margin-top: 6px; }
+  .hero .keyline { display: inline-block; width: 14px; height: 3px; border-radius: 2px; background: var(--series-1); vertical-align: middle; margin-right: 6px; }
+
+  /* ---- legend ---- */
+  .legend { display: flex; gap: 16px; flex-wrap: wrap; margin: 0 0 10px; font-size: 12px; color: var(--ink-2); }
+  .legend .item { display: inline-flex; align-items: center; gap: 6px; }
+  .legend .swatch { width: 12px; height: 12px; border-radius: 3px; }
+  .legend .linekey { width: 16px; height: 3px; border-radius: 2px; }
+
+  /* ---- outcome stacked bars ---- */
+  .stackrow { display: grid; grid-template-columns: 150px 1fr; gap: 12px; align-items: center; margin: 10px 0; }
+  .stackrow .rowlab { color: var(--ink-2); font-size: 12.5px; text-align: right; }
+  .stack { display: flex; gap: 2px; height: 24px; }
+  .seg { position: relative; display: flex; align-items: center; overflow: visible; min-width: 3px; }
+  .seg:first-child { border-radius: 4px 0 0 4px; }
+  .seg:last-child { border-radius: 0 4px 4px 0; }
+  .seg .seglab { position: absolute; left: 10px; font-size: 12px; font-weight: 600; white-space: nowrap; color: #fff; }
+  .seg.gray .seglab { color: var(--ink-1); }
+  .stackfoot { color: var(--muted); font-size: 11.5px; margin-top: 8px; }
+
+  /* ---- heatmap ---- */
+  .hm { display: grid; grid-template-columns: auto 1fr; gap: 6px; }
+  .hm-ylab { writing-mode: vertical-rl; transform: rotate(180deg); text-align: center; color: var(--ink-2); font-size: 12px; }
+  .hm-body { min-width: 0; }
+  .hm-grid { display: grid; grid-template-columns: 18px repeat(7, 1fr); gap: 2px; }
+  .hm-grid .hd { display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums; }
+  .cell { aspect-ratio: 1; border-radius: 3px; position: relative; display: flex; align-items: center; justify-content: center; cursor: default; }
+  .cell:focus-visible { outline: 2px solid var(--ink-1); outline-offset: 1px; }
+  .cell .clab { font-size: 11px; font-weight: 650; color: var(--cell-label-hi); }
+  .hm-xlab { text-align: center; color: var(--ink-2); font-size: 12px; margin-top: 6px; }
+  .scale { display: flex; align-items: center; gap: 8px; margin-top: 10px; font-size: 11px; color: var(--muted); }
+  .scale .bar { flex: 1; height: 8px; border-radius: 4px;
+    background: linear-gradient(to right, var(--seq-0), var(--seq-3), var(--seq-6), var(--seq-9), var(--seq-12)); }
+
+  /* ---- scorer bars ---- */
+  .srow { display: grid; grid-template-columns: 130px 1fr 52px; gap: 10px; align-items: center; padding: 3px 0; border-radius: 6px; }
+  .srow:hover { background: color-mix(in oklab, var(--grid) 45%, transparent); }
+  .srow .nm { color: var(--ink-2); font-size: 12.5px; text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .srow .track { height: 16px; display: flex; align-items: center; }
+  .srow .bar { height: 16px; border-radius: 0 4px 4px 0; min-width: 2px; }
+  .srow .pv { font-size: 12.5px; font-variant-numeric: tabular-nums; color: var(--ink-1); }
+
+  svg text { font: 11px system-ui, -apple-system, "Segoe UI", sans-serif; fill: var(--muted); }
+  svg .axis { stroke: var(--baseline); stroke-width: 1; }
+  svg .gridline { stroke: var(--grid); stroke-width: 1; }
+  svg .endlab { fill: var(--ink-2); font-weight: 600; }
+  svg .vallab { fill: var(--ink-1); font-weight: 650; font-size: 12px; }
+
+  /* ---- tooltip ---- */
+  #tip {
+    position: fixed; z-index: 10; pointer-events: none; max-width: 260px;
+    background: var(--surface-1); border: 1px solid var(--border); border-radius: 8px;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.18); padding: 8px 10px; font-size: 12px; display: none;
+  }
+  #tip .t { color: var(--ink-2); margin-bottom: 4px; }
+  #tip .r { display: flex; align-items: center; gap: 7px; margin: 2px 0; }
+  #tip .k { width: 14px; height: 3px; border-radius: 2px; flex: none; }
+  #tip .v { font-weight: 650; color: var(--ink-1); font-variant-numeric: tabular-nums; }
+  #tip .l { color: var(--ink-2); }
+
+  footer { color: var(--muted); font-size: 12px; margin-top: 22px; line-height: 1.6; }
+  footer a { color: var(--ink-2); }
+</style>
+
+<div class="wrap">
+  <header class="page">
+    <div>
+      <h1>Spain vs Argentina — 2026 World Cup Final</h1>
+      <p class="sub">Poisson match model · July 19, 2026 · MetLife Stadium<span class="sep">·</span>Referee: Slavko Vinčić · VAR: Bastian Dankert<span class="sep">·</span>Model run: July 17, 2026</p>
+    </div>
+    <button id="themeBtn" aria-label="Toggle color theme">Theme: auto</button>
+  </header>
+  <p class="caveat">Probabilistic estimates from public xG/referee/player data as of July 17 — not guarantees, not betting advice. Lineups unconfirmed until matchday.</p>
+
+  <section class="kpis" aria-label="Headline predictions">
+    <div class="hero">
+      <div class="lab">Spain outright win probability (incl. extra time &amp; penalties)</div>
+      <div class="val">50.7%</div>
+      <div class="note"><span class="keyline"></span>Argentina 49.3% — the closest a model gets to a coin flip. Shootout probability: 16.0%.</div>
+    </div>
+    <div class="tiles">
+      <div class="tile"><div class="lab">1 · Winner (90&#8242;)</div><div class="val">Spain</div><div class="note">36.5% vs Draw 29.6%, Argentina 33.9%</div></div>
+      <div class="tile"><div class="lab">2 · Correct score (90&#8242;)</div><div class="val">1–1</div><div class="note">13.5% — top single scoreline</div></div>
+      <div class="tile"><div class="lab">3 · First goalscorer</div><div class="val">Lionel Messi</div><div class="note">14.6%; Oyarzabal 11.8% next</div></div>
+      <div class="tile"><div class="lab">4 · Total yellow cards</div><div class="val">2</div><div class="note">26.1% · distribution mode, λ = 2.40</div></div>
+      <div class="tile"><div class="lab">5 · Penalty in game</div><div class="val">No</div><div class="note">70.9% · P(≥1 pen) = 29.1%</div></div>
+      <div class="tile"><div class="lab">Expected goals (model λ)</div><div class="val">1.10 – 1.05</div><div class="note">Spain – Argentina, per 90&#8242;</div></div>
+    </div>
+  </section>
+
+  <div class="grid">
+
+    <div class="card" id="card-outcome">
+      <div class="card-head">
+        <div><h2>Match outcome probabilities</h2>
+        <p class="desc">Poisson model on recency-weighted xG (attack) blended with opponent xGA (defense), damped 10% for final-match context.</p></div>
+        <div class="viewtoggle" role="group" aria-label="View"><button aria-pressed="true">Chart</button><button aria-pressed="false">Table</button></div>
+      </div>
+      <div class="view-chart">
+        <div class="legend">
+          <span class="item"><span class="swatch" style="background:var(--series-1)"></span>Spain</span>
+          <span class="item"><span class="swatch" style="background:var(--deemph)"></span>Draw</span>
+          <span class="item"><span class="swatch" style="background:var(--series-2)"></span>Argentina</span>
+        </div>
+        <div id="outcomeStacks"></div>
+        <div class="stackfoot">Outright = wins in 90&#8242; + extra time + penalty shootout (shootout modeled 55/45 to Argentina on recent shootout record).</div>
+      </div>
+      <div class="view-table tablewrap hidden"></div>
+    </div>
+
+    <div class="card half" id="card-heatmap">
+      <div class="card-head">
+        <div><h2>Exact score probability matrix (90&#8242;)</h2>
+        <p class="desc">Independent Poisson, λ Spain 1.10 × λ Argentina 1.05. The modal cell is labeled; hover any cell for its probability.</p></div>
+        <div class="viewtoggle" role="group" aria-label="View"><button aria-pressed="true">Chart</button><button aria-pressed="false">Table</button></div>
+      </div>
+      <div class="view-chart">
+        <div class="hm">
+          <div class="hm-ylab">Spain goals</div>
+          <div class="hm-body">
+            <div class="hm-grid" id="hmGrid"></div>
+            <div class="hm-xlab">Argentina goals</div>
+            <div class="scale"><span>0%</span><span class="bar"></span><span>13.5%</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="view-table tablewrap hidden"></div>
+    </div>
+
+    <div class="card half" id="card-scorers">
+      <div class="card-head">
+        <div><h2>First goalscorer probabilities</h2>
+        <p class="desc">P(team scores first) × player share of team goals. No goal in the match: 11.7%.</p></div>
+        <div class="viewtoggle" role="group" aria-label="View"><button aria-pressed="true">Chart</button><button aria-pressed="false">Table</button></div>
+      </div>
+      <div class="view-chart">
+        <div class="legend">
+          <span class="item"><span class="swatch" style="background:var(--series-1)"></span>Spain</span>
+          <span class="item"><span class="swatch" style="background:var(--series-2)"></span>Argentina</span>
+        </div>
+        <div id="scorerBars"></div>
+      </div>
+      <div class="view-table tablewrap hidden"></div>
+    </div>
+
+    <div class="card half" id="card-xg">
+      <div class="card-head">
+        <div><h2>xG created per match — World Cup 2026</h2>
+        <p class="desc">Opta/ESPN per-match xG, matches 1–7 (group → semifinal). Argentina&#8217;s two 120-minute matches normalized to per-90.</p></div>
+        <div class="viewtoggle" role="group" aria-label="View"><button aria-pressed="true">Chart</button><button aria-pressed="false">Table</button></div>
+      </div>
+      <div class="view-chart">
+        <div class="legend">
+          <span class="item"><span class="linekey" style="background:var(--series-1)"></span>Spain</span>
+          <span class="item"><span class="linekey" style="background:var(--series-2)"></span>Argentina</span>
+        </div>
+        <div id="xgChart"></div>
+      </div>
+      <div class="view-table tablewrap hidden"></div>
+    </div>
+
+    <div class="card half" id="card-xga">
+      <div class="card-head">
+        <div><h2>xG conceded per match — World Cup 2026</h2>
+        <p class="desc">Spain&#8217;s 0.31 xGA/game is the joint-lowest at a World Cup since 1966; Argentina&#8217;s defense is trending looser.</p></div>
+        <div class="viewtoggle" role="group" aria-label="View"><button aria-pressed="true">Chart</button><button aria-pressed="false">Table</button></div>
+      </div>
+      <div class="view-chart">
+        <div class="legend">
+          <span class="item"><span class="linekey" style="background:var(--series-1)"></span>Spain</span>
+          <span class="item"><span class="linekey" style="background:var(--series-2)"></span>Argentina</span>
+        </div>
+        <div id="xgaChart"></div>
+      </div>
+      <div class="view-table tablewrap hidden"></div>
+    </div>
+
+    <div class="card half" id="card-cards">
+      <div class="card-head">
+        <div><h2>Total yellow cards — projected distribution</h2>
+        <p class="desc">Poisson, λ = 2.40 = (0.6 × Vinčić prior 2.4 + 0.4 × combined team rate 1.61) × 1.15 final multiplier.</p></div>
+        <div class="viewtoggle" role="group" aria-label="View"><button aria-pressed="true">Chart</button><button aria-pressed="false">Table</button></div>
+      </div>
+      <div class="view-chart"><div id="cardsChart"></div></div>
+      <div class="view-table tablewrap hidden"></div>
+    </div>
+
+    <div class="card half">
+      <h2>Referee &amp; penalty model — Slavko Vinčić</h2>
+      <p class="desc">First Slovenian to referee a World Cup final. Card-shy in UEFA/FIFA competition; lets play flow.</p>
+      <div class="tiles" style="grid-column:auto; grid-template-columns: repeat(2, 1fr);">
+        <div class="tile"><div class="lab">Yellows/game · WC 2026</div><div class="val">2.33</div><div class="note">7Y + 1 red in 3 matches</div></div>
+        <div class="tile"><div class="lab">Penalties · WC 2026</div><div class="val">0</div><div class="note">in 3 matches officiated</div></div>
+        <div class="tile"><div class="lab">Career pens/match</div><div class="val">0.27</div><div class="note">88 pens ≈ 330 matches</div></div>
+        <div class="tile"><div class="lab">P(penalty in final)</div><div class="val">29.1%</div><div class="note">over expected 98.9 minutes</div></div>
+      </div>
+      <p class="desc" style="margin-top:10px">Both finalists are low-card teams (Spain 0.86, Argentina ≈0.75 yellows/game; zero reds; zero penalties conceded). No suspensions on either side. His career 4.13 Y/game reflects the card-heavy Slovenian league and is not used as the prior.</p>
+    </div>
+
+  </div>
+
+  <footer>
+    <strong>Method.</strong> Three research agents gathered per-match xG/xGA/possession (Opta/ESPN family), referee and discipline records, and player analytics on July 17, 2026; a deterministic Poisson engine (<code>model.py</code>) produced every number shown. Extra time modeled at ⅓ intensity ×1.05; recency half-life 4 matches. Sensitivity: Spain remains the modal 90&#8242; winner across half-life 2–6 and damping 0.8–1.0.
+    <br><strong>Data quality.</strong> Where xG models disagreed (documented in <code>data.json</code>), the Opta/ESPN family was used consistently. Full source URLs in <code>data.json</code>; derivations in <code>REPORT.md</code>.
+  </footer>
+</div>
+
+<div id="tip" role="status"></div>
+
+<script>
+"use strict";
+const DATA = {
+  outcome: {
+    rows: [
+      { label: "90 minutes", segs: [
+        { name: "Spain", p: 36.5, cls: "s1" }, { name: "Draw", p: 29.6, cls: "gray" }, { name: "Argentina", p: 33.9, cls: "s2" } ] },
+      { label: "Outright (ET + pens)", segs: [
+        { name: "Spain", p: 50.7, cls: "s1" }, { name: "Argentina", p: 49.3, cls: "s2" } ] }
+    ]
+  },
+  matrix: [
+    [11.70, 12.25, 6.41, 2.24, 0.59, 0.12, 0.02],
+    [12.86, 13.46, 7.04, 2.46, 0.64, 0.13, 0.02],
+    [ 7.06,  7.39, 3.87, 1.35, 0.35, 0.07, 0.01],
+    [ 2.59,  2.71, 1.42, 0.49, 0.13, 0.03, 0.00],
+    [ 0.71,  0.74, 0.39, 0.14, 0.04, 0.01, 0.00],
+    [ 0.16,  0.16, 0.09, 0.03, 0.01, 0.00, 0.00],
+    [ 0.03,  0.03, 0.02, 0.01, 0.00, 0.00, 0.00]
+  ],
+  scorers: [
+    { name: "Lionel Messi",       team: "Argentina", p: 14.6 },
+    { name: "Mikel Oyarzabal",    team: "Spain",     p: 11.8 },
+    { name: "Lamine Yamal",       team: "Spain",     p:  9.0 },
+    { name: "Julián Álvarez",     team: "Argentina", p:  6.0 },
+    { name: "Dani Olmo",          team: "Spain",     p:  4.5 },
+    { name: "Lautaro Martínez",   team: "Argentina", p:  4.3 },
+    { name: "Álex Baena",         team: "Spain",     p:  4.1 },
+    { name: "Pedro Porro",        team: "Spain",     p:  4.1 },
+    { name: "Enzo Fernández",     team: "Argentina", p:  3.9 },
+    { name: "Alexis Mac Allister","team": "Argentina", p:  3.4 }
+  ],
+  form: {
+    rounds: ["Group 1", "Group 2", "Group 3", "R32", "R16", "QF", "SF"],
+    spain:     { opp: ["Cape Verde","Saudi Arabia","Uruguay","Austria","Portugal","Belgium","France"],
+                 xg:  [2.29, 2.30, 0.86, 2.84, 1.77, 2.08, 1.63],
+                 xga: [0.30, 0.14, 0.20, 0.32, 0.60, 0.38, 0.30] },
+    argentina: { opp: ["Algeria","Austria","Jordan","Cape Verde*","Egypt","Switzerland*","England"],
+                 xg:  [1.26, 2.65, 2.14, 1.62, 2.80, 1.50, 1.84],
+                 xga: [0.32, 0.50, 0.74, 0.34, 0.98, 0.40, 0.53] }
+  },
+  cards: { mode: 2, dist: [9.1, 21.8, 26.1, 20.9, 12.5, 6.0, 2.4, 0.8, 0.2] }
+};
+const SERIES = { s1: "var(--series-1)", s2: "var(--series-2)", gray: "var(--deemph)" };
+const teamCls = t => t === "Spain" ? "s1" : "s2";
+const SVGNS = "http://www.w3.org/2000/svg";
+
+/* ---------- tooltip ---------- */
+const tip = document.getElementById("tip");
+function tipShow(title, rows, ev) {
+  tip.replaceChildren();
+  if (title) { const t = document.createElement("div"); t.className = "t"; t.textContent = title; tip.appendChild(t); }
+  for (const r of rows) {
+    const d = document.createElement("div"); d.className = "r";
+    if (r.color) { const k = document.createElement("span"); k.className = "k"; k.style.background = r.color; d.appendChild(k); }
+    const v = document.createElement("span"); v.className = "v"; v.textContent = r.value; d.appendChild(v);
+    const l = document.createElement("span"); l.className = "l"; l.textContent = r.label; d.appendChild(l);
+    tip.appendChild(d);
+  }
+  tip.style.display = "block";
+  tipMove(ev);
+}
+function tipMove(ev) {
+  const pad = 14, r = tip.getBoundingClientRect();
+  let x = ev.clientX + pad, y = ev.clientY + pad;
+  if (x + r.width > innerWidth - 8) x = ev.clientX - r.width - pad;
+  if (y + r.height > innerHeight - 8) y = ev.clientY - r.height - pad;
+  tip.style.left = x + "px"; tip.style.top = y + "px";
+}
+function tipHide() { tip.style.display = "none"; }
+function hoverable(el, fn) {
+  el.addEventListener("pointerenter", fn);
+  el.addEventListener("pointermove", ev => { fn(ev); });
+  el.addEventListener("pointerleave", tipHide);
+  el.addEventListener("focus", ev => fn({ clientX: el.getBoundingClientRect().x + 20, clientY: el.getBoundingClientRect().y }));
+  el.addEventListener("blur", tipHide);
+}
+
+/* ---------- chart/table view toggles ---------- */
+function wireToggle(cardId, buildTable) {
+  const card = document.getElementById(cardId);
+  const [btnChart, btnTable] = card.querySelectorAll(".viewtoggle button");
+  const chartView = card.querySelector(".view-chart");
+  const tableView = card.querySelector(".view-table");
+  let built = false;
+  function set(showTable) {
+    if (showTable && !built) { tableView.appendChild(buildTable()); built = true; }
+    chartView.classList.toggle("hidden", showTable);
+    tableView.classList.toggle("hidden", !showTable);
+    btnChart.setAttribute("aria-pressed", String(!showTable));
+    btnTable.setAttribute("aria-pressed", String(showTable));
+  }
+  btnChart.addEventListener("click", () => set(false));
+  btnTable.addEventListener("click", () => set(true));
+}
+function makeTable(headers, rows) {
+  const tbl = document.createElement("table");
+  const thead = tbl.createTHead(); const hr = thead.insertRow();
+  for (const h of headers) { const th = document.createElement("th"); th.scope = "col"; th.textContent = h; hr.appendChild(th); }
+  const tb = tbl.createTBody();
+  for (const row of rows) {
+    const tr = tb.insertRow();
+    row.forEach((cell, i) => { const td = tr.insertCell(); td.textContent = cell; if (i === 0) td.className = "txt"; });
+  }
+  return tbl;
+}
+
+/* ---------- outcome stacked bars ---------- */
+(function renderOutcome() {
+  const host = document.getElementById("outcomeStacks");
+  for (const row of DATA.outcome.rows) {
+    const wrap = document.createElement("div"); wrap.className = "stackrow";
+    const lab = document.createElement("div"); lab.className = "rowlab"; lab.textContent = row.label; wrap.appendChild(lab);
+    const stack = document.createElement("div"); stack.className = "stack";
+    for (const seg of row.segs) {
+      const d = document.createElement("div");
+      d.className = "seg" + (seg.cls === "gray" ? " gray" : "");
+      d.style.flexGrow = seg.p; d.style.flexBasis = "0";
+      d.style.background = SERIES[seg.cls];
+      d.tabIndex = 0;
+      d.setAttribute("aria-label", `${seg.name} ${seg.p}% (${row.label})`);
+      const sl = document.createElement("span"); sl.className = "seglab";
+      sl.textContent = `${seg.name} ${seg.p.toFixed(1)}%`;
+      d.appendChild(sl);
+      hoverable(d, ev => tipShow(row.label, [{ color: SERIES[seg.cls], value: seg.p.toFixed(1) + "%", label: seg.name }], ev));
+      stack.appendChild(d);
+    }
+    wrap.appendChild(stack);
+    host.appendChild(wrap);
+    // drop in-segment labels that don't fit once rendered
+    requestAnimationFrame(() => {
+      stack.querySelectorAll(".seg").forEach(seg => {
+        const sl = seg.querySelector(".seglab");
+        if (sl.scrollWidth + 16 > seg.clientWidth) sl.remove();
+      });
+    });
+  }
+  wireToggle("card-outcome", () =>
+    makeTable(["Basis", "Spain", "Draw", "Argentina"], [
+      ["90 minutes", "36.5%", "29.6%", "33.9%"],
+      ["Outright (ET + pens)", "50.7%", "—", "49.3%"]
+    ]));
+})();
+
+/* ---------- score-matrix heatmap ---------- */
+(function renderHeatmap() {
+  const grid = document.getElementById("hmGrid");
+  const flat = DATA.matrix.flat();
+  const pmax = Math.max(...flat);
+  grid.appendChild(document.createElement("span")); // corner
+  for (let j = 0; j <= 6; j++) { const h = document.createElement("div"); h.className = "hd"; h.textContent = j; grid.appendChild(h); }
+  for (let i = 0; i <= 6; i++) {
+    const h = document.createElement("div"); h.className = "hd"; h.textContent = i; grid.appendChild(h);
+    for (let j = 0; j <= 6; j++) {
+      const p = DATA.matrix[i][j];
+      const step = Math.round(Math.sqrt(p / pmax) * 12);
+      const c = document.createElement("div"); c.className = "cell";
+      c.style.background = `var(--seq-${step})`;
+      c.tabIndex = 0;
+      c.setAttribute("aria-label", `Spain ${i} – Argentina ${j}: ${p.toFixed(2)}%`);
+      if (p === pmax) { const l = document.createElement("span"); l.className = "clab"; l.textContent = p.toFixed(1) + "%"; c.appendChild(l); }
+      hoverable(c, ev => tipShow(`Spain ${i} – ${j} Argentina`, [{ value: p.toFixed(2) + "%", label: "probability" }], ev));
+      grid.appendChild(c);
+    }
+  }
+  wireToggle("card-heatmap", () =>
+    makeTable(["Spain \\ Argentina", "0", "1", "2", "3", "4", "5", "6"],
+      DATA.matrix.map((row, i) => [String(i), ...row.map(p => p.toFixed(2) + "%")])));
+})();
+
+/* ---------- first-scorer bars ---------- */
+(function renderScorers() {
+  const host = document.getElementById("scorerBars");
+  const pmax = Math.max(...DATA.scorers.map(s => s.p));
+  for (const s of DATA.scorers) {
+    const row = document.createElement("div"); row.className = "srow"; row.tabIndex = 0;
+    row.setAttribute("aria-label", `${s.name} (${s.team}): ${s.p}% first goalscorer`);
+    const nm = document.createElement("div"); nm.className = "nm"; nm.textContent = s.name; row.appendChild(nm);
+    const track = document.createElement("div"); track.className = "track";
+    const bar = document.createElement("div"); bar.className = "bar";
+    bar.style.width = (s.p / pmax * 100) + "%";
+    bar.style.background = SERIES[teamCls(s.team)];
+    track.appendChild(bar); row.appendChild(track);
+    const pv = document.createElement("div"); pv.className = "pv"; pv.textContent = s.p.toFixed(1) + "%"; row.appendChild(pv);
+    hoverable(row, ev => tipShow("First goalscorer", [{ color: SERIES[teamCls(s.team)], value: s.p.toFixed(1) + "%", label: `${s.name} · ${s.team}` }], ev));
+    host.appendChild(row);
+  }
+  wireToggle("card-scorers", () =>
+    makeTable(["Player", "Team", "P(first goal)"],
+      DATA.scorers.map(s => [s.name, s.team, s.p.toFixed(1) + "%"])
+        .concat([["No goal in match", "—", "11.7%"]])));
+})();
+
+/* ---------- xG line charts (small multiples) ---------- */
+function lineChart(hostId, metric, yMax, yTicks) {
+  const host = document.getElementById(hostId);
+  const W = 480, H = 240, m = { t: 14, r: 106, b: 30, l: 34 };
+  const iw = W - m.l - m.r, ih = H - m.t - m.b;
+  const n = DATA.form.rounds.length;
+  const x = i => m.l + i / (n - 1) * iw;
+  const y = v => m.t + ih - v / yMax * ih;
+  const svg = document.createElementNS(SVGNS, "svg");
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  svg.setAttribute("width", "100%");
+  svg.setAttribute("role", "img");
+  svg.setAttribute("aria-label", `${metric === "xg" ? "xG created" : "xG conceded"} per match, Spain and Argentina`);
+
+  for (const tv of yTicks) {
+    const g = document.createElementNS(SVGNS, "line");
+    g.setAttribute("class", tv === 0 ? "axis" : "gridline");
+    g.setAttribute("x1", m.l); g.setAttribute("x2", m.l + iw);
+    g.setAttribute("y1", y(tv)); g.setAttribute("y2", y(tv));
+    svg.appendChild(g);
+    const t = document.createElementNS(SVGNS, "text");
+    t.setAttribute("x", m.l - 7); t.setAttribute("y", y(tv) + 3.5);
+    t.setAttribute("text-anchor", "end");
+    t.setAttribute("style", "font-variant-numeric: tabular-nums");
+    t.textContent = tv.toFixed(1); svg.appendChild(t);
+  }
+  DATA.form.rounds.forEach((r, i) => {
+    const t = document.createElementNS(SVGNS, "text");
+    t.setAttribute("x", x(i)); t.setAttribute("y", m.t + ih + 18);
+    t.setAttribute("text-anchor", "middle"); t.textContent = r; svg.appendChild(t);
+  });
+
+  const teams = [["spain", "Spain", "var(--series-1)"], ["argentina", "Argentina", "var(--series-2)"]];
+  for (const [key, label, color] of teams) {
+    const vals = DATA.form[key][metric];
+    const path = document.createElementNS(SVGNS, "path");
+    path.setAttribute("d", vals.map((v, i) => (i ? "L" : "M") + x(i) + " " + y(v)).join(" "));
+    path.setAttribute("fill", "none"); path.setAttribute("stroke", color);
+    path.setAttribute("stroke-width", "2"); path.setAttribute("stroke-linejoin", "round"); path.setAttribute("stroke-linecap", "round");
+    svg.appendChild(path);
+    const last = vals[vals.length - 1];
+    const dot = document.createElementNS(SVGNS, "circle");
+    dot.setAttribute("cx", x(n - 1)); dot.setAttribute("cy", y(last)); dot.setAttribute("r", "4");
+    dot.setAttribute("fill", color); dot.setAttribute("stroke", "var(--surface-1)"); dot.setAttribute("stroke-width", "2");
+    svg.appendChild(dot);
+    const el = document.createElementNS(SVGNS, "text");
+    el.setAttribute("x", x(n - 1) + 9); el.setAttribute("y", y(last) + 3.5);
+    el.setAttribute("class", "endlab"); el.textContent = `${label} ${last.toFixed(2)}`;
+    svg.appendChild(el);
+  }
+
+  const hair = document.createElementNS(SVGNS, "line");
+  hair.setAttribute("class", "axis"); hair.setAttribute("y1", m.t); hair.setAttribute("y2", m.t + ih);
+  hair.setAttribute("visibility", "hidden"); svg.appendChild(hair);
+  const markers = teams.map(([, , color]) => {
+    const c = document.createElementNS(SVGNS, "circle");
+    c.setAttribute("r", "4"); c.setAttribute("fill", color);
+    c.setAttribute("stroke", "var(--surface-1)"); c.setAttribute("stroke-width", "2");
+    c.setAttribute("visibility", "hidden"); svg.appendChild(c); return c;
+  });
+  const overlay = document.createElementNS(SVGNS, "rect");
+  overlay.setAttribute("x", m.l), overlay.setAttribute("y", m.t);
+  overlay.setAttribute("width", iw); overlay.setAttribute("height", ih);
+  overlay.setAttribute("fill", "transparent"); svg.appendChild(overlay);
+  overlay.addEventListener("pointermove", ev => {
+    const rect = svg.getBoundingClientRect();
+    const px = (ev.clientX - rect.left) * (W / rect.width);
+    const i = Math.max(0, Math.min(n - 1, Math.round((px - m.l) / iw * (n - 1))));
+    hair.setAttribute("x1", x(i)); hair.setAttribute("x2", x(i)); hair.setAttribute("visibility", "visible");
+    teams.forEach(([key], k) => {
+      markers[k].setAttribute("cx", x(i)); markers[k].setAttribute("cy", y(DATA.form[key][metric][i]));
+      markers[k].setAttribute("visibility", "visible");
+    });
+    tipShow(DATA.form.rounds[i], teams.map(([key, label, color]) => ({
+      color, value: DATA.form[key][metric][i].toFixed(2),
+      label: `${label} vs ${DATA.form[key].opp[i]}`
+    })), ev);
+  });
+  overlay.addEventListener("pointerleave", () => {
+    hair.setAttribute("visibility", "hidden");
+    markers.forEach(mk => mk.setAttribute("visibility", "hidden"));
+    tipHide();
+  });
+  host.appendChild(svg);
+}
+lineChart("xgChart", "xg", 3.0, [0, 1.0, 2.0, 3.0]);
+lineChart("xgaChart", "xga", 1.2, [0, 0.4, 0.8, 1.2]);
+function formTable(metric) {
+  return makeTable(["Match", "Spain (opp)", metric === "xg" ? "Spain xG" : "Spain xGA", "Argentina (opp)", metric === "xg" ? "Argentina xG" : "Argentina xGA"],
+    DATA.form.rounds.map((r, i) => [
+      r, DATA.form.spain.opp[i], DATA.form.spain[metric][i].toFixed(2),
+      DATA.form.argentina.opp[i], DATA.form.argentina[metric][i].toFixed(2)
+    ]));
+}
+wireToggle("card-xg", () => formTable("xg"));
+wireToggle("card-xga", () => formTable("xga"));
+
+/* ---------- yellow-card distribution ---------- */
+(function renderCards() {
+  const host = document.getElementById("cardsChart");
+  const W = 480, H = 220, m = { t: 20, r: 10, b: 30, l: 36 };
+  const iw = W - m.l - m.r, ih = H - m.t - m.b;
+  const dist = DATA.cards.dist, n = dist.length, pmax = 30;
+  const bw = 20, slot = iw / n;
+  const y = v => m.t + ih - v / pmax * ih;
+  const svg = document.createElementNS(SVGNS, "svg");
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  svg.setAttribute("width", "100%");
+  svg.setAttribute("role", "img");
+  svg.setAttribute("aria-label", "Probability distribution of total yellow cards");
+  for (const tv of [0, 10, 20, 30]) {
+    const g = document.createElementNS(SVGNS, "line");
+    g.setAttribute("class", tv === 0 ? "axis" : "gridline");
+    g.setAttribute("x1", m.l); g.setAttribute("x2", m.l + iw);
+    g.setAttribute("y1", y(tv)); g.setAttribute("y2", y(tv)); svg.appendChild(g);
+    const t = document.createElementNS(SVGNS, "text");
+    t.setAttribute("x", m.l - 7); t.setAttribute("y", y(tv) + 3.5); t.setAttribute("text-anchor", "end");
+    t.setAttribute("style", "font-variant-numeric: tabular-nums");
+    t.textContent = tv + "%"; svg.appendChild(t);
+  }
+  dist.forEach((p, k) => {
+    const cx = m.l + slot * k + slot / 2;
+    const x0 = cx - bw / 2, y0 = y(p), h = m.t + ih - y0, r = Math.min(4, h);
+    const path = document.createElementNS(SVGNS, "path");
+    path.setAttribute("d", `M${x0} ${m.t + ih} V${y0 + r} Q${x0} ${y0} ${x0 + r} ${y0} H${x0 + bw - r} Q${x0 + bw} ${y0} ${x0 + bw} ${y0 + r} V${m.t + ih} Z`);
+    path.setAttribute("fill", k === DATA.cards.mode ? "var(--series-1)" : "var(--deemph)");
+    path.setAttribute("tabindex", "0");
+    path.setAttribute("aria-label", `${k} yellow cards: ${p.toFixed(1)}%`);
+    hoverable(path, ev => tipShow("Total yellow cards", [{ color: k === DATA.cards.mode ? "var(--series-1)" : "var(--deemph)", value: p.toFixed(1) + "%", label: `exactly ${k}` }], ev));
+    svg.appendChild(path);
+    if (k === DATA.cards.mode) {
+      const t = document.createElementNS(SVGNS, "text");
+      t.setAttribute("x", cx); t.setAttribute("y", y0 - 6); t.setAttribute("text-anchor", "middle");
+      t.setAttribute("class", "vallab"); t.textContent = p.toFixed(1) + "%"; svg.appendChild(t);
+    }
+    const xl = document.createElementNS(SVGNS, "text");
+    xl.setAttribute("x", cx); xl.setAttribute("y", m.t + ih + 18); xl.setAttribute("text-anchor", "middle");
+    xl.setAttribute("style", "font-variant-numeric: tabular-nums");
+    xl.textContent = k; svg.appendChild(xl);
+  });
+  host.appendChild(svg);
+  wireToggle("card-cards", () =>
+    makeTable(["Yellow cards", "Probability"],
+      DATA.cards.dist.map((p, k) => [String(k), p.toFixed(1) + "%"])
+        .concat([["9 or more", "0.1%"]])));
+})();
+
+/* ---------- theme toggle ---------- */
+(function themeToggle() {
+  const btn = document.getElementById("themeBtn");
+  const modes = ["auto", "light", "dark"];
+  let mode = localStorage.getItem("wc-theme") || "auto";
+  function apply() {
+    if (mode === "auto") delete document.documentElement.dataset.theme;
+    else document.documentElement.dataset.theme = mode;
+    btn.textContent = "Theme: " + mode;
+    localStorage.setItem("wc-theme", mode);
+  }
+  btn.addEventListener("click", () => { mode = modes[(modes.indexOf(mode) + 1) % 3]; apply(); });
+  apply();
+})();
+</script>
+</html>
